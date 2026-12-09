@@ -1,0 +1,6 @@
+/.idea/
+/source/data/
+/replica/data/
+/backups/
+/restore/
+/fake-s3/

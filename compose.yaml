@@ -1,0 +1,19 @@
+name: replication-proto
+
+services:
+  source:
+    image: mysql:9.7
+    environment: { MYSQL_ROOT_PASSWORD: rootpw }
+    ports: ["3316:3306"]
+    volumes:
+      - ./source/data:/var/lib/mysql
+      - ./source/conf/my.cnf:/etc/mysql/conf.d/demo.cnf:ro
+      - ./source/init:/docker-entrypoint-initdb.d:ro
+  replica:
+    image: mysql:9.7
+    profiles: ["replica"]
+    environment: { MYSQL_ROOT_PASSWORD: rootpw }
+    ports: ["3317:3306"]
+    volumes:
+      - ./replica/data:/var/lib/mysql
+      - ./replica/conf/my.cnf:/etc/mysql/conf.d/demo.cnf:ro
