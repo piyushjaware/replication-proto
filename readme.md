@@ -5,6 +5,8 @@ Percona XtraBackup while under write load, the backup round-trips through a
 fake S3 folder, is restored into a replica, and the replica attaches via GTID
 auto-positioning.
 
+Blog post: [MySQL Replication](https://kuhudocs.notion.site/Mysql-Replication-431721b00ac980cd8d41f52315e99f23)
+
 Ports: source 3316, replica 3317 (to avoid a local MySQL on 3306).
 
 ## Steps (run from this folder)
