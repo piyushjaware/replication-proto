@@ -7,7 +7,8 @@ S3PATH   := fake-s3/my-demo-bucket/mysql/$(shell date +%F)
 MYSQL_S  := docker compose exec -T -e MYSQL_PWD=rootpw source mysql -uroot
 MYSQL_R  := docker compose exec -T -e MYSQL_PWD=rootpw replica mysql -uroot
 
-.PHONY: run source load backup s3 restore attach verify status clean
+.PHONY: run source load backup s3 restore attach verify status clean view_binlog
+
 
 # Full demo end to end. Starts the write load in the background so the backup runs under load.
 # Assumes a clean state; run `make clean` first if you ran the demo before.
@@ -26,7 +27,7 @@ source:
 	$(MYSQL_S) -e "SELECT * FROM demo.orders; SELECT @@gtid_mode;"
 
 load:
-	for i in $$(seq 1 200); do $(MYSQL_S) -e "INSERT INTO demo.orders(item) VALUES ('during-backup-$$i')" 2>/dev/null; sleep 0.2; done
+	for i in $$(seq 1 200); do $(MYSQL_S) -e "INSERT INTO demo.orders(item) VALUES ('during-backup-$$i')" 2>/dev/null; done
 
 backup:
 	docker run --rm --user root --network $(NET) \
@@ -67,3 +68,7 @@ verify:
 clean:
 	docker compose --profile replica down
 	docker run --rm -v $$PWD:/w alpine sh -c "rm -rf /w/source/data/* /w/replica/data/* /w/backups/* /w/restore/* /w/fake-s3/my-demo-bucket/*"
+
+
+view_binlog:
+	mysqlbinlog --base64-output=decode-rows -vv source/data/binlog.000002
